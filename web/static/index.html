@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADK Bank</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#ffffff;--text:#16202e;--muted:#6b778c;--line:#e3e8f0;--brand:#2f6fed;--brand2:#6a5cf0;
+--ok:#0f9d58;--bad:#d93025;--chip:#eef2fb;--bot:#eef1f7;--shadow:0 6px 24px rgba(20,32,60,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1420;--panel:#151d2c;--text:#e8edf6;--muted:#93a0b6;--line:#233048;
+--brand:#5b8cff;--brand2:#8b7dff;--ok:#34c37a;--bad:#ff6b5e;--chip:#1c2740;--bot:#1c2740;--shadow:none}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:860px;height:100%;display:flex;flex-direction:column;padding:0 16px}
+header{display:flex;align-items:center;gap:12px;padding:16px 0}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;font-weight:700}
+header h1{font-size:17px;margin:0}
+header small{color:var(--muted)}
+header .sp{flex:1}
+button{font:inherit;cursor:pointer}
+.ghost{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:7px 12px;border-radius:10px}
+.chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:8px 2px 16px}
+.msg{max-width:92%;display:flex;flex-direction:column;gap:10px}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.bubble{padding:10px 14px;border-radius:16px;background:var(--bot);word-wrap:break-word}
+.user .bubble{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-bottom-right-radius:4px}
+.bot .bubble{border-bottom-left-radius:4px}
+.bubble ul{margin:6px 0;padding-left:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.acct{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:16px;padding:16px;min-height:116px;display:flex;flex-direction:column;justify-content:space-between}
+.acct .t{display:flex;justify-content:space-between;font-size:12px;opacity:.9;text-transform:uppercase;letter-spacing:.06em}
+.acct .n{font-size:13px;opacity:.85;letter-spacing:.12em}
+.acct .b{font-size:24px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:600;color:var(--muted);text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+.tableWrap{overflow-x:auto}
+.in{color:var(--ok);font-weight:600}.out{color:var(--bad);font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:var(--chip)}
+.bar{height:10px;border-radius:99px;background:var(--chip);overflow:hidden;margin:10px 0 6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+.row{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.receipt{border-left:5px solid var(--ok)}.receipt.fail{border-left-color:var(--bad)}
+.receipt h3{margin:0 0 6px;font-size:16px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}.kv span:nth-child(odd){color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:8px 16px;font-weight:600;color:#fff;background:var(--ok)}
+.btn.no{background:var(--bad)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:10px}
+.chip{background:var(--chip);border:1px solid var(--line);color:var(--text);padding:7px 12px;border-radius:99px;font-size:13px}
+.chip:hover{border-color:var(--brand)}
+.composer{display:flex;gap:8px;padding:0 0 16px}
+.composer input{flex:1;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;outline:none}
+.composer input:focus{border-color:var(--brand)}
+.send{border:0;border-radius:14px;padding:0 20px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:600}
+.send:disabled{opacity:.5;cursor:default}
+.dots{display:inline-flex;gap:4px;padding:4px 0}.dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.form input{padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.err{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">AB</div>
+    <div><h1>ADK Bank</h1><small id="who">connecting…</small></div>
+    <div class="sp"></div>
+    <button class="ghost" id="newChat">New chat</button>
+  </header>
+
+  <main class="chat" id="chat"></main>
+
+  <div class="chips" id="chips">
+    <button class="chip" data-q="Show my accounts">My accounts</button>
+    <button class="chip" data-q="Show the last 5 transactions on account 1001">Recent transactions</button>
+    <button class="chip" data-q="What is my daily transfer limit?">Daily limit</button>
+    <button class="chip" id="sendMoney">Send money</button>
+  </div>
+
+  <form class="composer" id="composer" autocomplete="off">
+    <input id="input" placeholder="Ask about balances, transactions, or send money…" autofocus>
+    <button class="send" id="send">Send</button>
+  </form>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const chat = $("#chat"), input = $("#input"), sendBtn = $("#send");
+const money = (n, c) => new Intl.NumberFormat("en-IN", {style:"currency", currency:(c||"INR").trim()}).format(n);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+let sessionId = localStorage.getItem("bank_session");
+let busy = false;
+
+function md(text){
+  const lines = esc(text).split("\n"); let out = "", list = false;
+  for (const l of lines){
+    const m = l.match(/^\s*(?:[-*]|\d+\.)\s+(.*)$/);
+    if (m){ if(!list){out+="<ul>"; list=true;} out += "<li>"+m[1]+"</li>"; }
+    else { if(list){out+="</ul>"; list=false;} out += l.trim() ? "<div>"+l+"</div>" : ""; }
+  }
+  if(list) out+="</ul>";
+  return out.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+}
+const scroll = () => chat.scrollTo({top: chat.scrollHeight, behavior:"smooth"});
+
+function addUser(text){
+  const d = document.createElement("div"); d.className = "msg user";
+  d.innerHTML = `<div class="bubble">${esc(text)}</div>`; chat.appendChild(d); scroll();
+}
+function addBot(){
+  const d = document.createElement("div"); d.className = "msg bot";
+  chat.appendChild(d); scroll(); return d;
+}
+
+/* ---------- card renderers (built from MCP tool results) ---------- */
+function renderBlock(b){
+  const el = document.createElement("div");
+  if (b.type === "accounts"){
+    el.className = "grid";
+    el.innerHTML = b.items.filter(a => a && a.account_id).map(a => `
+      <div class="acct"><div class="t"><span>${esc(a.type)}</span><span>${esc(a.currency||"INR")}</span></div>
+      <div class="n">•••• ${esc(a.account_id)}</div><div class="b">${money(a.balance, a.currency)}</div></div>`).join("");
+  } else if (b.type === "transactions"){
+    el.className = "card tableWrap";
+    const rows = b.items.map(t => {
+      const inn = t.kind === "transfer_in" || t.kind === "deposit";
+      return `<tr><td><span class="pill">${esc(t.kind.replace("_"," "))}</span></td>
+        <td class="${inn?"in":"out"}">${inn?"+":"−"}${money(t.amount)}</td>
+        <td>${t.counterparty_account_id ? "•••• "+esc(t.counterparty_account_id) : "—"}</td>
+        <td>${esc(t.memo||"")}</td><td>${new Date(t.at).toLocaleString()}</td></tr>`;
+    }).join("");
+    el.innerHTML = b.items.length ? `<table><tr><th>Type</th><th>Amount</th><th>Other acct</th><th>Memo</th><th>When</th></tr>${rows}</table>` : "No transactions yet.";
+  } else if (b.type === "limit"){
+    const d = b.data || {}; const pct = d.daily_limit ? Math.min(100, d.used_today / d.daily_limit * 100) : 0;
+    el.className = "card";
+    el.innerHTML = `<b>Daily transfer limit</b><div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="row"><span>Used ${money(d.used_today)}</span><span>Remaining ${money(d.remaining)}</span><span>Limit ${money(d.daily_limit)}</span></div>`;
+  } else if (b.type === "receipt"){
+    const d = b.data || {}; const ok = d.status === "success"; const unknown = d.status === "unknown";
+    el.className = "card receipt" + (ok ? "" : " fail");
+    el.innerHTML = ok
+      ? `<h3>✅ Transfer successful</h3><div class="kv"><span>Amount</span><b>${money(d.amount)}</b>
+         <span>From</span><span>•••• ${esc(d.from_account_id)}</span><span>To</span><span>•••• ${esc(d.to_account_id)}</span>
+         <span>Reference</span><span>#${esc(d.reference)}</span><span>New balance</span><span>${money(d.new_source_balance)}</span></div>`
+      : unknown
+        ? `<h3>❓ Transfer status unknown</h3><div>${esc(d.reason)}</div>`
+        : `<h3>⚠️ Transfer not completed</h3><div>${esc(d.reason || "Rejected")}</div>`;
+  } else return null;
+  return el;
+}
+
+async function api(path, body){
+  const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body||{})});
+  if (!r.ok){ let m = r.statusText; try{ m = (await r.json()).detail || m; }catch(e){} throw new Error(m); }
+  return r.json();
+}
+
+/* Exponential backoff with jitter. Used ONLY for safe, repeatable calls (creating a session).
+   Never used for /api/chat: re-sending a message could repeat a money transfer. */
+async function withBackoff(fn, tries = 4, base = 400, cap = 4000){
+  for (let i = 0; ; i++){
+    try { return await fn(); }
+    catch(e){
+      if (i >= tries - 1) throw e;
+      const d = Math.min(cap, base * 2 ** i);
+      await new Promise(r => setTimeout(r, d / 2 + Math.random() * d / 2));
+    }
+  }
+}
+
+async function ensureSession(){
+  if (sessionId) return;
+  const s = await withBackoff(() => api("/api/session")); sessionId = s.session_id; localStorage.setItem("bank_session", sessionId);
+  $("#who").textContent = "Customer " + s.customer_id;
+}
+
+async function ask(text){
+  if (busy || !text.trim()) return;
+  busy = true; sendBtn.disabled = true; input.value = "";
+  addUser(text);
+  const bot = addBot();
+  bot.innerHTML = `<div class="bubble"><span class="dots"><i></i><i></i><i></i></span></div>`;
+  try{
+    await ensureSession();
+    let res;
+    try { res = await api("/api/chat", {session_id: sessionId, message: text}); }
+    catch(e){ if (/Unknown session/.test(e.message)){ localStorage.removeItem("bank_session"); sessionId=null; await ensureSession(); res = await api("/api/chat", {session_id: sessionId, message: text}); } else throw e; }
+    bot.innerHTML = "";
+    res.blocks.forEach(b => { const el = renderBlock(b); if (el) bot.appendChild(el); });
+    if (res.text){ const t = document.createElement("div"); t.className="bubble"; t.innerHTML = md(res.text); bot.appendChild(t); }
+    if (res.needs_confirm){
+      const a = document.createElement("div"); a.className="actions";
+      a.innerHTML = `<button class="btn">Confirm transfer</button><button class="btn no">Cancel</button>`;
+      const [y,n] = a.querySelectorAll("button");
+      y.onclick = () => { a.remove(); ask("YES"); }; n.onclick = () => { a.remove(); ask("No, cancel"); };
+      bot.appendChild(a);
+    }
+  } catch(e){
+    bot.innerHTML = `<div class="bubble err">Something went wrong: ${esc(e.message)}</div>`;
+  } finally { busy = false; sendBtn.disabled = false; input.focus(); scroll(); }
+}
+
+$("#composer").addEventListener("submit", e => { e.preventDefault(); ask(input.value); });
+document.querySelectorAll(".chip[data-q]").forEach(c => c.onclick = () => ask(c.dataset.q));
+$("#sendMoney").onclick = () => {
+  const d = addBot();
+  d.innerHTML = `<div class="card"><b>Send money</b><div class="form" style="margin-top:8px">
+    <input id="f_from" placeholder="From account (e.g. 1001)" inputmode="numeric">
+    <input id="f_to" placeholder="To account (e.g. 2001)" inputmode="numeric">
+    <input id="f_amt" placeholder="Amount" inputmode="decimal">
+    <input id="f_memo" placeholder="Memo (optional)"></div>
+    <div class="actions" style="margin-top:10px"><button class="btn" id="f_go" style="background:var(--brand)">Review transfer</button></div></div>`;
+  d.querySelector("#f_go").onclick = () => {
+    const f = d.querySelector("#f_from").value, t = d.querySelector("#f_to").value, a = d.querySelector("#f_amt").value, m = d.querySelector("#f_memo").value;
+    if (!f || !t || !a) return;
+    d.remove(); ask(`Transfer ${a} from ${f} to ${t}` + (m ? ` for ${m}` : ""));
+  };
+};
+$("#newChat").onclick = () => { localStorage.removeItem("bank_session"); location.reload(); };
+
+(async function init(){
+  try{ await ensureSession(); if (!$("#who").textContent.startsWith("Customer")) $("#who").textContent = "Session " + sessionId.slice(0,8); }
+  catch(e){ $("#who").textContent = "backend error"; }
+  const b = addBot();
+  b.innerHTML = `<div class="bubble">Hi! I'm your banking assistant. Try the buttons below or just ask — I'll show your accounts, transactions and transfers as cards.</div>`;
+})();
+</script>
+</body>
+</html>
